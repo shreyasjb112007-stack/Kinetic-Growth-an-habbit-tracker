@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  habits            Habit[]
+  moments           ShareableMoment[]
+  createdChallenges Challenge[]            @relation("CreatedChallenges")
+  challenges        ChallengeParticipant[]
+  friendships       Friendship[]           @relation("UserFriends")
+  friendsOf         Friendship[]           @relation("FriendUsers")
+  leaderboardEntry  GlobalLeaderboard?
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userId    String
+  friendId  String
+  status    String   @default("accepted")
+  createdAt DateTime @default(now())
+
+  user      User     @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
+  friend    User     @relation("FriendUsers", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendId])
+}
+
+model Challenge {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  type         String   // "streak" | "completion_count"
+  startDate    DateTime
+  endDate      DateTime?
+  createdBy    String
+  creator      User     @relation("CreatedChallenges", fields: [createdBy], references: [id])
+  isPublic     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  participants ChallengeParticipant[]
+}
+
+model ChallengeParticipant {
+  id          String   @id @default(cuid())
+  challengeId String
+  userId      String
+  joinedAt    DateTime @default(now())
+  score       Int      @default(0)
+
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+}
+
+model GlobalLeaderboard {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weeklyConsistency Float    @default(0.0) // 0.0 to 1.0
+  rank              Int      @default(0)
+  updatedAt         DateTime @default(now())
+}
+
+model Habit {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  category     String     @default("General")
+  icon         String     @default("star")
+  color        String     @default("#10b981")
+  frequency    String     @default("daily") // daily | weekly
+  reminderTime String?    // "HH:MM" format
+  createdAt    DateTime   @default(now())
+  isActive     Boolean    @default(true)
+  logs         HabitLog[]
+
+  @@index([userId])
+}
+
+model HabitLog {
+  id          String    @id @default(cuid())
+  habitId     String
+  habit       Habit     @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  date        String    // "YYYY-MM-DD" — one log per habit per day
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  @@unique([habitId, date])
+  @@index([habitId])
+  @@index([date])
+}
+
+model ShareableMoment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habitId   String?  // Optional, if linked to a specific habit
+  habitName String?  // Snapshot of habit name at time of sharing
+  type      String   // 'streak_milestone', 'weekly_recap', 'personal_best', 'challenge_win'
+  value     Int      // e.g., 7 for a 7-day streak
+  imageData String?  // Base64 string or URL of the generated image
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
