@@ -35,7 +35,7 @@ export default function AppShell() {
         aria-label="Quick Add Habit"
       >
         <span className="material-symbols-outlined text-3xl">add</span>
-        <span className="absolute right-full mr-4 px-3 py-1 bg-on-background text-white
+        <span className="absolute right-full mr-4 px-3 py-1 bg-inverse-surface text-inverse-on-surface
           rounded-lg text-label-md font-bold whitespace-nowrap
           opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
           Quick Add Habit

@@ -35,7 +35,7 @@ export default function Discover() {
             </p>
             <button
               onClick={() => setActiveCategory('Morning')}
-              className="px-6 py-3 bg-white text-secondary rounded-xl font-bold
+              className="px-6 py-3 bg-white text-on-secondary-fixed rounded-xl font-bold
                 font-label-md text-label-md hover:bg-secondary-fixed
                 active:scale-95 transition-all shadow-soft"
             >

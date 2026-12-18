@@ -4,11 +4,12 @@ import { useThemeStore } from '../../store/useThemeStore';
 import { useAuthStore } from '../../store/useAuthStore';
 
 const PAGE_TITLES: Record<string, string> = {
-  '/':          "Today's Focus",
-  '/progress':  'Your Momentum',
-  '/discover':  'Discover',
-  '/add':       'Build Momentum',
-  '/profile':   'Profile',
+  '/':           "Today's Focus",
+  '/progress':   'Your Momentum',
+  '/discover':   'Discover',
+  '/challenges': 'Challenges & League',
+  '/add':        'Build Momentum',
+  '/profile':    'Profile',
 };
 
 // Placeholder notifications — swap with real API data when the backend endpoint is ready
